@@ -50,10 +50,19 @@ button {
     background-color: #f0f8ff;
     color: black;
     border: 1px solid #ccc;
+    transition: 0.3s;
 }
 
 .options button:hover {
     background-color: #d0e7ff;
+}
+
+.correct-answer {
+    background-color: #b3ffcc !important;
+}
+
+.wrong-answer {
+    background-color: #ffcccc !important;
 }
 
 .feedback {
@@ -184,7 +193,7 @@ function loadQuiz() {
                 <p>${q.en}</p>
                 <div class="options">
                     ${q.optionsEn.map((opt,i)=>
-                        `<button onclick="checkAnswer(${index},${i},this)">${opt}</button>`
+                        `<button data-index="${i}" onclick="checkAnswer(${index}, this)">${opt}</button>`
                     ).join("")}
                 </div>
                 <div class="feedback"></div>
@@ -193,7 +202,7 @@ function loadQuiz() {
                 <p>${q.ar}</p>
                 <div class="options">
                     ${q.optionsAr.map((opt,i)=>
-                        `<button onclick="checkAnswer(${index},${i},this)">${opt}</button>`
+                        `<button data-index="${i}" onclick="checkAnswer(${index}, this)">${opt}</button>`
                     ).join("")}
                 </div>
                 <div class="feedback"></div>
@@ -204,22 +213,27 @@ function loadQuiz() {
     });
 }
 
-function checkAnswer(qIndex, selected, btn) {
+function checkAnswer(qIndex, btn) {
+    const selected = parseInt(btn.getAttribute("data-index"));
     const parent = btn.closest(".question-box");
+    const buttons = parent.querySelectorAll(".options button");
     const feedback = parent.querySelectorAll(".feedback");
+
+    buttons.forEach((b, i) => {
+        if (i === questions[qIndex].correct) {
+            b.classList.add("correct-answer");
+        }
+        b.disabled = true;
+    });
 
     if(selected === questions[qIndex].correct) {
         feedback.forEach(f => f.innerHTML = "Correct ✔");
-        btn.style.backgroundColor = "#b3ffcc";
         score++;
         document.getElementById("score").innerText = score;
     } else {
-        feedback.forEach(f => f.innerHTML = "Try Again ✘");
-        btn.style.backgroundColor = "#ffcccc";
+        btn.classList.add("wrong-answer");
+        feedback.forEach(f => f.innerHTML = "Incorrect ✘");
     }
-
-    const buttons = parent.querySelectorAll("button");
-    buttons.forEach(b => b.disabled = true);
 }
 
 function toggleLanguage() {
