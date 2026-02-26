@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAE Landscape - Grade 6</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #e6f2ff, #ffffff);
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    color: #003366;
+}
+
+button {
+    display: block;
+    margin: 10px auto 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+    background-color: #0066cc;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.question-box {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.options button {
+    display: block;
+    margin: 5px 0;
+    width: 100%;
+    background-color: #f0f8ff;
+    color: black;
+    border: 1px solid #ccc;
+}
+
+.options button:hover {
+    background-color: #d0e7ff;
+}
+
+.feedback {
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.score {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    color: #006600;
+}
+
+.ar {
+    display: none;
+    direction: rtl;
+    text-align: right;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 class="en">UAE Landscape – Grade 6</h1>
+<h1 class="ar">التضاريس في دولة الإمارات – الصف السادس</h1>
+
+<button onclick="toggleLanguage()">Switch Language</button>
+
+<div class="score">
+    Score: <span id="score">0</span>/10
+</div>
+
+<div id="quiz"></div>
+
+</div>
+
+<script>
+
+let score = 0;
+
+const questions = [
+{
+    en: "1. What is the largest type of landscape in the UAE?",
+    ar: "1. ما أكبر نوع من التضاريس في دولة الإمارات؟",
+    optionsEn: ["Mountains", "Desert", "Coastal Plains", "Forests"],
+    optionsAr: ["الجبال", "الصحراء", "السهول الساحلية", "الغابات"],
+    correct: 1
+},
+{
+    en: "2. Name the mountain range in eastern UAE.",
+    ar: "2. ما اسم السلسلة الجبلية في شرق الدولة؟",
+    optionsEn: ["Alps", "Hajar Mountains", "Rocky Mountains", "Atlas"],
+    optionsAr: ["جبال الألب", "جبال الحجر", "الروكي", "الأطلس"],
+    correct: 1
+},
+{
+    en: "3. What landscape is found along the coastline?",
+    ar: "3. ما نوع التضاريس على الساحل؟",
+    optionsEn: ["Desert", "Plateau", "Coastal Plains", "Valleys"],
+    optionsAr: ["الصحراء", "الهضاب", "السهول الساحلية", "الأودية"],
+    correct: 2
+},
+{
+    en: "4. What is an oasis?",
+    ar: "4. ما هي الواحة؟",
+    optionsEn: ["Dry sand area", "Mountain peak", "Fertile desert area", "Island"],
+    optionsAr: ["منطقة رملية جافة", "قمة جبل", "منطقة خصبة في الصحراء", "جزيرة"],
+    correct: 2
+},
+{
+    en: "5. One famous desert in UAE is:",
+    ar: "5. صحراء مشهورة في الإمارات:",
+    optionsEn: ["Sahara", "Rub' al Khali", "Gobi", "Kalahari"],
+    optionsAr: ["الصحراء الكبرى", "الربع الخالي", "جوبي", "كالاهاري"],
+    correct: 1
+},
+{
+    en: "6. Mountains in UAE affect:",
+    ar: "6. الجبال في الإمارات تؤثر في:",
+    optionsEn: ["Climate", "Oceans", "Snowfall", "Forests"],
+    optionsAr: ["المناخ", "المحيطات", "تساقط الثلوج", "الغابات"],
+    correct: 0
+},
+{
+    en: "7. What separates coastal plains from desert?",
+    ar: "7. ماذا يفصل السهول الساحلية عن الصحراء؟",
+    optionsEn: ["Rivers", "Sand dunes", "Ice", "Lakes"],
+    optionsAr: ["الأنهار", "الكثبان الرملية", "الجليد", "البحيرات"],
+    correct: 1
+},
+{
+    en: "8. Most mountains are located in:",
+    ar: "8. تتركز الجبال في:",
+    optionsEn: ["Dubai", "Abu Dhabi", "Fujairah", "Sharjah"],
+    optionsAr: ["دبي", "أبوظبي", "الفجيرة", "الشارقة"],
+    correct: 2
+},
+{
+    en: "9. UAE climate is mainly:",
+    ar: "9. مناخ الإمارات هو:",
+    optionsEn: ["Tropical", "Polar", "Hot desert", "Rainforest"],
+    optionsAr: ["مداري", "قطبي", "صحراوي حار", "استوائي مطير"],
+    correct: 2
+},
+{
+    en: "10. Coastal areas support:",
+    ar: "10. المناطق الساحلية تدعم:",
+    optionsEn: ["Farming only", "Fishing and trade", "Snow sports", "Mining"],
+    optionsAr: ["الزراعة فقط", "الصيد والتجارة", "الرياضات الثلجية", "التعدين"],
+    correct: 1
+}
+];
+
+function loadQuiz() {
+    const quizDiv = document.getElementById("quiz");
+    quizDiv.innerHTML = "";
+
+    questions.forEach((q, index) => {
+        const box = document.createElement("div");
+        box.className = "question-box";
+
+        box.innerHTML = `
+            <div class="en">
+                <p>${q.en}</p>
+                <div class="options">
+                    ${q.optionsEn.map((opt,i)=>
+                        `<button onclick="checkAnswer(${index},${i},this)">${opt}</button>`
+                    ).join("")}
+                </div>
+                <div class="feedback"></div>
+            </div>
+            <div class="ar">
+                <p>${q.ar}</p>
+                <div class="options">
+                    ${q.optionsAr.map((opt,i)=>
+                        `<button onclick="checkAnswer(${index},${i},this)">${opt}</button>`
+                    ).join("")}
+                </div>
+                <div class="feedback"></div>
+            </div>
+        `;
+
+        quizDiv.appendChild(box);
+    });
+}
+
+function checkAnswer(qIndex, selected, btn) {
+    const parent = btn.closest(".question-box");
+    const feedback = parent.querySelectorAll(".feedback");
+
+    if(selected === questions[qIndex].correct) {
+        feedback.forEach(f => f.innerHTML = "Correct ✔");
+        btn.style.backgroundColor = "#b3ffcc";
+        score++;
+        document.getElementById("score").innerText = score;
+    } else {
+        feedback.forEach(f => f.innerHTML = "Try Again ✘");
+        btn.style.backgroundColor = "#ffcccc";
+    }
+
+    const buttons = parent.querySelectorAll("button");
+    buttons.forEach(b => b.disabled = true);
+}
+
+function toggleLanguage() {
+    const enElements = document.querySelectorAll('.en');
+    const arElements = document.querySelectorAll('.ar');
+
+    enElements.forEach(el => {
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    });
+
+    arElements.forEach(el => {
+        el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    });
+}
+
+loadQuiz();
+
+</script>
+
+</body>
+</html>
